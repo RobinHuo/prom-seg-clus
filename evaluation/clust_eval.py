@@ -112,7 +112,7 @@ def check_boundary(gold: Interval, disc: Interval) -> bool:
     return duration_condition or percentage_condition
 
 
-def treeify(grid: TextGrid, tier=1, sub = "\d") -> IntervalTree:
+def treeify(grid: TextGrid, tier=1, sub = r"\d") -> IntervalTree:
     intervals = [
         (interval.minTime, interval.maxTime, re.sub(sub, "", interval.mark))
         for interval in grid.tiers[tier]
@@ -196,7 +196,7 @@ if __name__ == "__main__":
 
     grids = {}
     files = args.gold_dir.rglob("**/*" + args.alignment_format)
-    sub = "" if "mandarin" in str(args.gold_dir).lower() else "\d" # Add stress factors for Mandarin (same as ZRC)
+    sub = "" if "mandarin" in str(args.gold_dir).lower() else r"\d" # Add stress factors for Mandarin (same as ZRC)
     for file in files: # alignment files
         if args.alignment_format == '.TextGrid':
             grids[file.stem] = TextGrid.fromFile(file)

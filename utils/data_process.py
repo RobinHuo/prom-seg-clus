@@ -86,7 +86,9 @@ class Features:
 
         if self.num_files == -1: # sample all the data
             return all_features, all_wavs
-        
+
+        assert len(all_features) == len(all_wavs)
+
         paired_sample = list(zip(all_features, all_wavs))
         sample = random.sample(paired_sample, self.num_files)
         feature_sample, wavs_sample = zip(*sample)
