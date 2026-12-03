@@ -19,7 +19,45 @@ import numpy as np
 
 import editdistance
 from intervaltree import IntervalTree, Interval
-from textgrid import TextGrid, IntervalTier
+try:
+    from textgrid import TextGrid, IntervalTier
+except ImportError:  # read TextGrids with praat-textgrids (as boundary_eval.py does)
+    import textgrids
+
+    @dataclasses.dataclass
+    class _Interval:
+        minTime: float
+        maxTime: float
+        mark: str
+
+    class IntervalTier(list):
+        """The intervals of a tier, as textgrid.IntervalTier gives them."""
+
+        def __init__(self, name=None):
+            super().__init__()
+            self.name = name
+
+        def add(self, minTime, maxTime, mark):
+            self.append(_Interval(float(minTime), float(maxTime), mark))
+
+    class TextGrid:
+        """The interval tiers of a TextGrid, in order, as textgrid.TextGrid gives them."""
+
+        def __init__(self):
+            self.tiers = []
+
+        def append(self, tier):
+            self.tiers.append(tier)
+
+        @classmethod
+        def fromFile(cls, path):
+            grid = cls()
+            for name, tier in textgrids.TextGrid(str(path)).items():
+                interval_tier = IntervalTier(name)
+                for interval in tier:
+                    interval_tier.add(interval.xmin, interval.xmax, interval.text)
+                grid.append(interval_tier)
+            return grid
 
 @dataclasses.dataclass(frozen=True)
 class Fragment:
