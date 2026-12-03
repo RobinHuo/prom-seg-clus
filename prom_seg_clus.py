@@ -73,7 +73,7 @@ def get_data(data, args, speaker):
     K_max = args.k_max
 
     # load the utterance data into the lexicon builder
-    lexicon_builder = cluster.CLUSTER(data, samples, segments, lengths, K_max, pca)
+    lexicon_builder = cluster.CLUSTER(data, samples, segments, lengths, K_max, pca, gpu=args.gpu)
 
     return lexicon_builder, samples, wavs, landmarks
 
@@ -173,6 +173,11 @@ if __name__ == "__main__":
         help="Speaker list if speaker dependent sampling must be done.",
         default=None,
         type=Path,
+    )
+    parser.add_argument(
+        "--gpu",
+        help="run K-means on the GPU(s) (requires faiss with GPU support).",
+        action="store_true",
     )
     args = parser.parse_args()
 

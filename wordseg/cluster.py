@@ -36,6 +36,9 @@ class CLUSTER():
     pca : PCA
         The PCA object to use for dimensionality reduction.
         default: None
+    gpu : bool
+        Whether to run K-means on the GPU(s).
+        default: False
 
     Attributes
     ----------
@@ -43,13 +46,14 @@ class CLUSTER():
         The number of utterances in the dataset.
     """
 
-    def __init__(self, data, samples, segments, lengths, K_max, pca=None):
+    def __init__(self, data, samples, segments, lengths, K_max, pca=None, gpu=False):
         self.data = data
         self.samples = samples
         self.segments = segments
         self.lengths = lengths
         self.K_max = K_max
         self.pca = pca
+        self.gpu = gpu
 
         self.D = len(self.lengths)
 
@@ -149,7 +153,7 @@ class CLUSTER():
         
         # cluster segment embeddings
         embeddings = np.concatenate(embeddings, axis=0)
-        self.acoustic_model = faiss.Kmeans(embeddings.shape[1], self.K_max, niter=15, nredo=3, verbose=True)
+        self.acoustic_model = faiss.Kmeans(embeddings.shape[1], self.K_max, niter=15, nredo=3, verbose=True, gpu=self.gpu)
         self.acoustic_model.train(embeddings)
 
         # assigning clusters
