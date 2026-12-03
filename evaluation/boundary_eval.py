@@ -298,9 +298,9 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--strict",
-        help="optional variable to follow strict evaluation.",
+        help="optional variable to follow strict evaluation (True or False).",
         default=True,
-        type=bool,
+        type=lambda value: {"true": True, "false": False}[value.lower()],
     )
     args = parser.parse_args()
 
